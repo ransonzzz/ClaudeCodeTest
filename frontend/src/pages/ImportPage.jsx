@@ -94,7 +94,7 @@ export default function ImportPage() {
       message.success(`成功导入 ${entries.length} 条记录`)
       setStep(2)
     } catch (err) {
-      message.error(err.response?.data?.detail || '导入失败')
+      message.error(err.message || '导入失败')
     } finally {
       setSubmitting(false)
     }

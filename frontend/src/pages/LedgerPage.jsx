@@ -185,9 +185,7 @@ export default function LedgerPage() {
       loadDates()
       loadEntries(dateStr)
     } catch (err) {
-      if (err.response?.data?.detail) {
-        message.error(err.response.data.detail)
-      }
+      message.error(err.message || '操作失败')
     }
   }
 

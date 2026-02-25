@@ -1,16 +1,19 @@
-import React from 'react'
+import React, { useRef } from 'react'
 import { Routes, Route, useNavigate, useLocation } from 'react-router-dom'
-import { Layout, Menu, Typography } from 'antd'
+import { Layout, Menu, Typography, Button, Space, Upload, message, Tooltip } from 'antd'
 import {
   BookOutlined,
   BankOutlined,
   AppstoreOutlined,
   ImportOutlined,
+  CloudDownloadOutlined,
+  CloudUploadOutlined,
 } from '@ant-design/icons'
 import LedgerPage from './pages/LedgerPage'
 import AccountsPage from './pages/AccountsPage'
 import CategoriesPage from './pages/CategoriesPage'
 import ImportPage from './pages/ImportPage'
+import { exportAllData, importAllData } from './api'
 
 const { Header, Sider, Content } = Layout
 
@@ -24,6 +27,18 @@ const menuItems = [
 export default function App() {
   const navigate = useNavigate()
   const location = useLocation()
+
+  const handleRestore = async (info) => {
+    const file = info.file.originFileObj || info.file
+    const text = await file.text()
+    try {
+      await importAllData(text)
+      message.success('数据恢复成功！页面将刷新...')
+      setTimeout(() => window.location.reload(), 1000)
+    } catch (e) {
+      message.error('数据恢复失败：' + e.message)
+    }
+  }
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
@@ -40,12 +55,37 @@ export default function App() {
           items={menuItems}
           onClick={({ key }) => navigate(key)}
         />
+        <div style={{ padding: '24px 16px', borderTop: '1px solid #303030' }}>
+          <Space direction="vertical" style={{ width: '100%' }} size="small">
+            <Tooltip title="将所有数据导出为JSON备份文件" placement="right">
+              <Button
+                block
+                size="small"
+                icon={<CloudDownloadOutlined />}
+                onClick={exportAllData}
+                style={{ color: '#aaa', borderColor: '#555' }}
+              >
+                备份数据
+              </Button>
+            </Tooltip>
+            <Upload accept=".json" showUploadList={false} beforeUpload={() => false} onChange={handleRestore} maxCount={1}>
+              <Tooltip title="从JSON备份文件恢复数据" placement="right">
+                <Button block size="small" icon={<CloudUploadOutlined />} style={{ color: '#aaa', borderColor: '#555' }}>
+                  恢复数据
+                </Button>
+              </Tooltip>
+            </Upload>
+          </Space>
+        </div>
       </Sider>
       <Layout>
-        <Header style={{ background: '#fff', padding: '0 24px', borderBottom: '1px solid #f0f0f0' }}>
-          <Typography.Title level={4} style={{ margin: 0, lineHeight: '64px' }}>
+        <Header style={{ background: '#fff', padding: '0 24px', borderBottom: '1px solid #f0f0f0', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Typography.Title level={4} style={{ margin: 0 }}>
             家庭资产管理和配置系统 V1.0
           </Typography.Title>
+          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+            数据存储在本地浏览器中，请定期备份
+          </Typography.Text>
         </Header>
         <Content style={{ margin: 24, padding: 24, background: '#fff', borderRadius: 8, overflow: 'auto' }}>
           <Routes>
